@@ -12,6 +12,7 @@ jobs:
         env:
           URL: https://abfsxdvuqxiuwkftqpqx.supabase.co
           ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFiZnN4ZHZ1cXhpdXdrZnRxcHF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIzNzkzODMsImV4cCI6MjEwNzk1NTM4M30.NHfa1fG_oMAbP8aeJWhbpBsaWD5LyDpvGneuzkrs3IE
+        # reintenta durante unos 5 minutos: un corte breve de Supabase no debe dar un aviso de fallo
         run: |
-          curl -fsS -o /dev/null -w "cuentas %{http_code}\n" "$URL/auth/v1/health" -H "apikey: $ANON"
-          curl -sS -o /dev/null -w "base de datos %{http_code}\n" "$URL/rest/v1/perfiles?select=id&limit=1" -H "apikey: $ANON" -H "Authorization: Bearer $ANON"
+          curl -fsS --retry 10 --retry-delay 30 --retry-all-errors -o /dev/null -w "cuentas %{http_code}\n" "$URL/auth/v1/health" -H "apikey: $ANON"
+          curl -sS --retry 10 --retry-delay 30 --retry-all-errors -o /dev/null -w "base de datos %{http_code}\n" "$URL/rest/v1/perfiles?select=id&limit=1" -H "apikey: $ANON" -H "Authorization: Bearer $ANON"
